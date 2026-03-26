@@ -1,5 +1,9 @@
 # Quiz Me
 
+<p align="center">
+  <img src="images/banner.png" alt="pi-quizme hero banner" width="100%">
+</p>
+
 Test your understanding of what happened in your coding session. This extension generates a quiz about your recent changes and grades your answers.
 
 ## Features
