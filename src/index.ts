@@ -395,21 +395,23 @@ const runQuiz = async (ctx: ExtensionContext): Promise<void> => {
     headers: active.headers,
   };
 
+  const completeWithActiveModel = async (
+    request: Parameters<typeof completeSimple>[1],
+  ) => {
+    return completeSimple(active.model, request, completeRequestOptions);
+  };
+
   const quizPrompt = buildQuizPrompt(quizInstructions, conversationText);
   await logSnapshot({ quizPrompt });
-  const quizResponse = await completeSimple(
-    active.model,
-    {
-      messages: [
-        {
-          role: "user",
-          content: [{ type: "text", text: quizPrompt }],
-          timestamp: Date.now(),
-        },
-      ],
-    },
-    completeRequestOptions,
-  );
+  const quizResponse = await completeWithActiveModel({
+    messages: [
+      {
+        role: "user",
+        content: [{ type: "text", text: quizPrompt }],
+        timestamp: Date.now(),
+      },
+    ],
+  });
   await logSnapshot({ quizResponse });
 
   if (quizResponse.stopReason === "error") {
@@ -437,20 +439,16 @@ const runQuiz = async (ctx: ExtensionContext): Promise<void> => {
     const quizRepairPrompt = buildQuizRepairPrompt(quizText);
     await logSnapshot({ quizRepairPrompt });
 
-    const quizRepairResponse = await completeSimple(
-      active.model,
-      {
-        systemPrompt: QUIZ_REPAIR_SYSTEM_PROMPT,
-        messages: [
-          {
-            role: "user",
-            content: [{ type: "text", text: quizRepairPrompt }],
-            timestamp: Date.now(),
-          },
-        ],
-      },
-      completeRequestOptions,
-    );
+    const quizRepairResponse = await completeWithActiveModel({
+      systemPrompt: QUIZ_REPAIR_SYSTEM_PROMPT,
+      messages: [
+        {
+          role: "user",
+          content: [{ type: "text", text: quizRepairPrompt }],
+          timestamp: Date.now(),
+        },
+      ],
+    });
     await logSnapshot({ quizRepairResponse });
 
     if (quizRepairResponse.stopReason === "error") {
@@ -554,20 +552,16 @@ const runQuiz = async (ctx: ExtensionContext): Promise<void> => {
   ctx.ui.notify("Grading answers...", "info");
   const gradingPrompt = buildGradingPrompt(quizPayload, answers);
   await logSnapshot({ gradingPrompt });
-  const gradingResponse = await completeSimple(
-    active.model,
-    {
-      systemPrompt: GRADING_SYSTEM_PROMPT,
-      messages: [
-        {
-          role: "user",
-          content: [{ type: "text", text: gradingPrompt }],
-          timestamp: Date.now(),
-        },
-      ],
-    },
-    completeRequestOptions,
-  );
+  const gradingResponse = await completeWithActiveModel({
+    systemPrompt: GRADING_SYSTEM_PROMPT,
+    messages: [
+      {
+        role: "user",
+        content: [{ type: "text", text: gradingPrompt }],
+        timestamp: Date.now(),
+      },
+    ],
+  });
   await logSnapshot({ gradingResponse });
 
   if (gradingResponse.stopReason === "error") {
