@@ -13,7 +13,7 @@ import type {
   ExtensionContext,
 } from "@mariozechner/pi-coding-agent";
 import { DynamicBorder, getMarkdownTheme } from "@mariozechner/pi-coding-agent";
-import { Container, Markdown, Text, matchesKey } from "@mariozechner/pi-tui";
+import { Container, Markdown, matchesKey, Text } from "@mariozechner/pi-tui";
 
 import { createQuizmeDebugLogger } from "./debug";
 import { getQuizmeModelInfo } from "./model";
@@ -403,7 +403,7 @@ const runQuiz = async (ctx: ExtensionContext): Promise<void> => {
         },
       ],
     },
-    { apiKey: active.apiKey },
+    { apiKey: active.apiKey, headers: active.headers },
   );
   await logSnapshot({ quizResponse });
 
@@ -444,7 +444,7 @@ const runQuiz = async (ctx: ExtensionContext): Promise<void> => {
           },
         ],
       },
-      { apiKey: active.apiKey },
+      { apiKey: active.apiKey, headers: active.headers },
     );
     await logSnapshot({ quizRepairResponse });
 
@@ -561,7 +561,7 @@ const runQuiz = async (ctx: ExtensionContext): Promise<void> => {
         },
       ],
     },
-    { apiKey: active.apiKey },
+    { apiKey: active.apiKey, headers: active.headers },
   );
   await logSnapshot({ gradingResponse });
 

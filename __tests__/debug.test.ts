@@ -2,12 +2,11 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { Api, Model } from "@mariozechner/pi-ai";
 import { test } from "vitest";
 
-import type { Api, Model } from "@mariozechner/pi-ai";
-
 import { createQuizmeDebugLogger } from "../src/debug";
-import { QUIZME_MODEL, getQuizmeModelInfo } from "../src/model";
+import { getQuizmeModelInfo, QUIZME_MODEL } from "../src/model";
 
 const DEBUG_ENV = "PI_QUIZME_DEBUG";
 
@@ -42,6 +41,12 @@ function parseModelSpec(spec: string): { provider: string; id: string } {
   const [provider, ...rest] = spec.split("/");
   return { provider, id: rest.join("/") };
 }
+
+const okAuth = (apiKey: string, headers?: Record<string, string>) => ({
+  ok: true,
+  apiKey,
+  ...(headers ? { headers } : {}),
+});
 
 test("createQuizmeDebugLogger is disabled by default", async () => {
   const baseDir = await mkdtemp(join(tmpdir(), "quizme-debug-"));
@@ -118,14 +123,20 @@ test("getQuizmeModelInfo returns the quizme model when key exists", async () => 
         assert.equal(lookupId, id);
         return quizModel;
       },
-      async getApiKey(model: Model<Api>) {
-        return model === quizModel ? "quiz-key" : undefined;
+      async getApiKeyAndHeaders(model: Model<Api>) {
+        return model === quizModel
+          ? okAuth("quiz-key", { test: "header" })
+          : { ok: false };
       },
     },
     activeModel,
   );
 
-  assert.deepEqual(modelInfo, { model: quizModel, apiKey: "quiz-key" });
+  assert.deepEqual(modelInfo, {
+    model: quizModel,
+    apiKey: "quiz-key",
+    headers: { test: "header" },
+  });
 });
 
 test("getQuizmeModelInfo falls back to active model when quiz key missing", async () => {
@@ -138,14 +149,20 @@ test("getQuizmeModelInfo falls back to active model when quiz key missing", asyn
       find() {
         return quizModel;
       },
-      async getApiKey(model: Model<Api>) {
-        return model === activeModel ? "active-key" : undefined;
+      async getApiKeyAndHeaders(model: Model<Api>) {
+        return model === activeModel
+          ? okAuth("active-key", { source: "active" })
+          : { ok: false };
       },
     },
     activeModel,
   );
 
-  assert.deepEqual(modelInfo, { model: activeModel, apiKey: "active-key" });
+  assert.deepEqual(modelInfo, {
+    model: activeModel,
+    apiKey: "active-key",
+    headers: { source: "active" },
+  });
 });
 
 test("getQuizmeModelInfo falls back when quiz model is unavailable", async () => {
@@ -156,8 +173,8 @@ test("getQuizmeModelInfo falls back when quiz model is unavailable", async () =>
       find() {
         return undefined;
       },
-      async getApiKey(model: Model<Api>) {
-        return model === activeModel ? "active-key" : undefined;
+      async getApiKeyAndHeaders(model: Model<Api>) {
+        return model === activeModel ? okAuth("active-key") : { ok: false };
       },
     },
     activeModel,
@@ -176,8 +193,8 @@ test("getQuizmeModelInfo returns undefined when no keys available", async () => 
       find() {
         return quizModel;
       },
-      async getApiKey() {
-        return undefined;
+      async getApiKeyAndHeaders() {
+        return { ok: false };
       },
     },
     activeModel,
