@@ -390,6 +390,11 @@ const runQuiz = async (ctx: ExtensionContext): Promise<void> => {
     return;
   }
 
+  const completeRequestOptions = {
+    apiKey: active.apiKey,
+    headers: active.headers,
+  };
+
   const quizPrompt = buildQuizPrompt(quizInstructions, conversationText);
   await logSnapshot({ quizPrompt });
   const quizResponse = await completeSimple(
@@ -403,7 +408,7 @@ const runQuiz = async (ctx: ExtensionContext): Promise<void> => {
         },
       ],
     },
-    { apiKey: active.apiKey, headers: active.headers },
+    completeRequestOptions,
   );
   await logSnapshot({ quizResponse });
 
@@ -444,7 +449,7 @@ const runQuiz = async (ctx: ExtensionContext): Promise<void> => {
           },
         ],
       },
-      { apiKey: active.apiKey, headers: active.headers },
+      completeRequestOptions,
     );
     await logSnapshot({ quizRepairResponse });
 
@@ -561,7 +566,7 @@ const runQuiz = async (ctx: ExtensionContext): Promise<void> => {
         },
       ],
     },
-    { apiKey: active.apiKey, headers: active.headers },
+    completeRequestOptions,
   );
   await logSnapshot({ gradingResponse });
 
