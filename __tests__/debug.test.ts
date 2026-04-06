@@ -6,7 +6,7 @@ import type { Api, Model } from "@mariozechner/pi-ai";
 import { test } from "vitest";
 
 import { createQuizmeDebugLogger } from "../src/debug";
-import { getQuizmeModelInfo, QUIZME_MODEL } from "../src/model";
+import { QUIZME_MODEL, getQuizmeModelInfo } from "../src/model";
 
 const DEBUG_ENV = "PI_QUIZME_DEBUG";
 
@@ -46,6 +46,11 @@ const okAuth = (apiKey: string, headers?: Record<string, string>) => ({
   ok: true,
   apiKey,
   ...(headers ? { headers } : {}),
+});
+
+const okHeadersOnly = (headers: Record<string, string>) => ({
+  ok: true,
+  headers,
 });
 
 test("createQuizmeDebugLogger is disabled by default", async () => {
@@ -181,6 +186,31 @@ test("getQuizmeModelInfo falls back when quiz model is unavailable", async () =>
   );
 
   assert.deepEqual(modelInfo, { model: activeModel, apiKey: "active-key" });
+});
+
+test("getQuizmeModelInfo accepts headers-only auth from current modelRegistry", async () => {
+  const { provider, id } = parseModelSpec(QUIZME_MODEL);
+  const quizModel = createModel(provider, id);
+  const activeModel = createModel("openai", "gpt-test");
+
+  const modelInfo = await getQuizmeModelInfo(
+    {
+      find() {
+        return quizModel;
+      },
+      async getApiKeyAndHeaders(model: Model<Api>) {
+        return model === quizModel
+          ? okHeadersOnly({ authorization: "Bearer token" })
+          : { ok: false };
+      },
+    },
+    activeModel,
+  );
+
+  assert.deepEqual(modelInfo, {
+    model: quizModel,
+    headers: { authorization: "Bearer token" },
+  });
 });
 
 test("getQuizmeModelInfo returns undefined when no keys available", async () => {

@@ -5,7 +5,7 @@ export const QUIZME_MODEL = "cerebras/zai-glm-4.7"; // [tag:quizme_model_spec_fo
 type QuizmeModelAuth =
   | {
       ok: true;
-      apiKey: string;
+      apiKey?: string;
       headers?: Record<string, string>;
     }
   | {
@@ -19,7 +19,7 @@ type QuizmeModelRegistry = {
 
 type QuizmeModelInfo = {
   model: Model<Api>;
-  apiKey: string;
+  apiKey?: string;
   headers?: Record<string, string>;
 };
 
@@ -57,8 +57,12 @@ const getAuthForModel = async (
     return undefined;
   }
 
+  if (!auth.apiKey && !auth.headers) {
+    return undefined;
+  }
+
   return {
-    apiKey: auth.apiKey,
+    ...(auth.apiKey ? { apiKey: auth.apiKey } : {}),
     ...(auth.headers ? { headers: auth.headers } : {}),
   };
 };

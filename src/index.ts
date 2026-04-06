@@ -13,7 +13,7 @@ import type {
   ExtensionContext,
 } from "@mariozechner/pi-coding-agent";
 import { DynamicBorder, getMarkdownTheme } from "@mariozechner/pi-coding-agent";
-import { Container, Markdown, matchesKey, Text } from "@mariozechner/pi-tui";
+import { Container, Markdown, Text, matchesKey } from "@mariozechner/pi-tui";
 
 import { createQuizmeDebugLogger } from "./debug";
 import { getQuizmeModelInfo } from "./model";
@@ -386,13 +386,13 @@ const runQuiz = async (ctx: ExtensionContext): Promise<void> => {
   const active = await getQuizmeModelInfo(ctx.modelRegistry, ctx.model);
   await logSnapshot({ active });
   if (!active) {
-    ctx.ui.notify("No active model or API key available", "warning");
+    ctx.ui.notify("No active model or request auth available", "warning");
     return;
   }
 
   const completeRequestOptions = {
-    apiKey: active.apiKey,
-    headers: active.headers,
+    ...(active.apiKey ? { apiKey: active.apiKey } : {}),
+    ...(active.headers ? { headers: active.headers } : {}),
   };
 
   const completeWithActiveModel = async (
