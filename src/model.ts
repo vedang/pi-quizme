@@ -23,6 +23,8 @@ type QuizmeModelInfo = {
   headers?: Record<string, string>;
 };
 
+type QuizmeRequestAuth = Pick<QuizmeModelInfo, "apiKey" | "headers">;
+
 type ModelSpec = {
   provider: string;
   modelId: string;
@@ -48,16 +50,10 @@ const resolveQuizmeModel = (
   return modelRegistry.find(spec.provider, spec.modelId);
 };
 
-const getAuthForModel = async (
-  modelRegistry: QuizmeModelRegistry,
-  model: Model<Api>,
-): Promise<Pick<QuizmeModelInfo, "apiKey" | "headers"> | undefined> => {
-  const auth = await modelRegistry.getApiKeyAndHeaders(model);
-  if (!auth.ok) {
-    return undefined;
-  }
-
-  if (!auth.apiKey && !auth.headers) {
+const toQuizmeRequestAuth = (
+  auth: QuizmeModelAuth,
+): QuizmeRequestAuth | undefined => {
+  if (!auth.ok || (!auth.apiKey && !auth.headers)) {
     return undefined;
   }
 
@@ -65,6 +61,13 @@ const getAuthForModel = async (
     ...(auth.apiKey ? { apiKey: auth.apiKey } : {}),
     ...(auth.headers ? { headers: auth.headers } : {}),
   };
+};
+
+const getAuthForModel = async (
+  modelRegistry: QuizmeModelRegistry,
+  model: Model<Api>,
+): Promise<QuizmeRequestAuth | undefined> => {
+  return toQuizmeRequestAuth(await modelRegistry.getApiKeyAndHeaders(model));
 };
 
 export const getQuizmeModelInfo = async (

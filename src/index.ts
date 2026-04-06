@@ -53,6 +53,19 @@ const TOOL_OUTPUT_MAX_CHARS = 4000;
 const THINKING_MAX_LINES = 12;
 const THINKING_MAX_CHARS = 2000;
 
+function buildRequestAuthOptions(auth: {
+  apiKey?: string;
+  headers?: Record<string, string>;
+}): {
+  apiKey?: string;
+  headers?: Record<string, string>;
+} {
+  return {
+    ...(auth.apiKey ? { apiKey: auth.apiKey } : {}),
+    ...(auth.headers ? { headers: auth.headers } : {}),
+  };
+}
+
 const truncateText = (
   text: string,
   options: { maxLines: number; maxChars: number; suffix?: string },
@@ -390,10 +403,7 @@ const runQuiz = async (ctx: ExtensionContext): Promise<void> => {
     return;
   }
 
-  const completeRequestOptions = {
-    ...(active.apiKey ? { apiKey: active.apiKey } : {}),
-    ...(active.headers ? { headers: active.headers } : {}),
-  };
+  const completeRequestOptions = buildRequestAuthOptions(active);
 
   const completeWithActiveModel = async (
     request: Parameters<typeof completeSimple>[1],
