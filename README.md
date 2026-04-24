@@ -6,6 +6,16 @@
 
 Test your understanding of what happened in your coding session. This extension generates a quiz about your recent changes and grades your answers.
 
+## Install
+
+```bash
+# Install globally
+pi install git:github.com/vedang/pi-quizme
+
+# Or install for just the current project
+pi install -l git:github.com/vedang/pi-quizme
+```
+
 ## Features
 
 - **Automatic Session Quiz**: Prompts you at session shutdown to quiz your understanding
