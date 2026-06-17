@@ -6,7 +6,8 @@
   "main": "./src/index.ts",
   "keywords": ["pi-package", "pi", "extension", "quiz", "learning"],
   "pi": {
-    "extensions": ["./src/index.ts"]
+    "extensions": ["./src/index.ts"],
+    "image": "https://raw.githubusercontent.com/vedang/pi-quizme/main/images/banner.png"
   },
   "files": ["src/index.ts", "src/debug.ts", "src/model.ts", "src/quiz.ts"],
   "scripts": {
