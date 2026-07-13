@@ -1,4 +1,4 @@
-import type { Api, Model } from "@mariozechner/pi-ai";
+import type { Api, Model } from "@earendil-works/pi-ai";
 
 export const QUIZME_MODEL = "cerebras/zai-glm-4.7"; // [tag:quizme_model_spec_format]
 
@@ -7,6 +7,7 @@ type QuizmeModelAuth =
       ok: true;
       apiKey?: string;
       headers?: Record<string, string>;
+      env?: Record<string, string>;
     }
   | {
       ok: false;
@@ -21,9 +22,10 @@ type QuizmeModelInfo = {
   model: Model<Api>;
   apiKey?: string;
   headers?: Record<string, string>;
+  env?: Record<string, string>;
 };
 
-type QuizmeRequestAuth = Pick<QuizmeModelInfo, "apiKey" | "headers">;
+type QuizmeRequestAuth = Pick<QuizmeModelInfo, "apiKey" | "headers" | "env">;
 
 type ModelSpec = {
   provider: string;
@@ -53,13 +55,14 @@ const resolveQuizmeModel = (
 const toQuizmeRequestAuth = (
   auth: QuizmeModelAuth,
 ): QuizmeRequestAuth | undefined => {
-  if (!auth.ok || (!auth.apiKey && !auth.headers)) {
+  if (!auth.ok || (!auth.apiKey && !auth.headers && !auth.env)) {
     return undefined;
   }
 
   return {
     ...(auth.apiKey ? { apiKey: auth.apiKey } : {}),
     ...(auth.headers ? { headers: auth.headers } : {}),
+    ...(auth.env ? { env: auth.env } : {}),
   };
 };
 

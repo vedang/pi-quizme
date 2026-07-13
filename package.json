@@ -9,7 +9,13 @@
     "extensions": ["./src/index.ts"],
     "image": "https://raw.githubusercontent.com/vedang/pi-quizme/main/images/banner.png"
   },
-  "files": ["src/index.ts", "src/debug.ts", "src/model.ts", "src/quiz.ts"],
+  "files": [
+    "src/index.ts",
+    "src/debug.ts",
+    "src/model.ts",
+    "src/pi-complete.ts",
+    "src/quiz.ts"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "tsc --noEmit --watch --preserveWatchOutput",
@@ -21,15 +27,15 @@
     "test:all": "make check && make test"
   },
   "peerDependencies": {
-    "@mariozechner/pi-ai": "*",
-    "@mariozechner/pi-coding-agent": "*",
-    "@mariozechner/pi-tui": "*"
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*"
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
-    "@mariozechner/pi-ai": "^0.65.2",
-    "@mariozechner/pi-coding-agent": "^0.65.2",
-    "@mariozechner/pi-tui": "^0.65.2",
+    "@earendil-works/pi-ai": "0.80.6",
+    "@earendil-works/pi-coding-agent": "0.80.6",
+    "@earendil-works/pi-tui": "0.80.6",
     "@types/node": "^24.12.0",
     "@vitest/coverage-v8": "^3.2.4",
     "jscpd": "^4.0.8",

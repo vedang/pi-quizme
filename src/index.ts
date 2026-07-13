@@ -7,16 +7,23 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { completeSimple } from "@mariozechner/pi-ai";
+import type { Context } from "@earendil-works/pi-ai";
 import type {
   ExtensionAPI,
   ExtensionContext,
-} from "@mariozechner/pi-coding-agent";
-import { DynamicBorder, getMarkdownTheme } from "@mariozechner/pi-coding-agent";
-import { Container, Markdown, Text, matchesKey } from "@mariozechner/pi-tui";
+} from "@earendil-works/pi-coding-agent";
+import {
+  DynamicBorder,
+  getMarkdownTheme,
+} from "@earendil-works/pi-coding-agent";
+import { Container, Markdown, Text, matchesKey } from "@earendil-works/pi-tui";
 
 import { createQuizmeDebugLogger } from "./debug";
 import { getQuizmeModelInfo } from "./model";
+import {
+  type QuizmeThinkingLevel,
+  completeWithResolvedAuth,
+} from "./pi-complete";
 import {
   buildGradingPrompt,
   buildQuizPrompt,
@@ -52,19 +59,6 @@ const TOOL_OUTPUT_MAX_LINES = 40;
 const TOOL_OUTPUT_MAX_CHARS = 4000;
 const THINKING_MAX_LINES = 12;
 const THINKING_MAX_CHARS = 2000;
-
-function buildRequestAuthOptions(auth: {
-  apiKey?: string;
-  headers?: Record<string, string>;
-}): {
-  apiKey?: string;
-  headers?: Record<string, string>;
-} {
-  return {
-    ...(auth.apiKey ? { apiKey: auth.apiKey } : {}),
-    ...(auth.headers ? { headers: auth.headers } : {}),
-  };
-}
 
 const truncateText = (
   text: string,
@@ -365,7 +359,10 @@ const showQuestionPanel = async (
   });
 };
 
-const runQuiz = async (ctx: ExtensionContext): Promise<void> => {
+const runQuiz = async (
+  ctx: ExtensionContext,
+  thinkingLevel: QuizmeThinkingLevel,
+): Promise<void> => {
   const debugLogger = createQuizmeDebugLogger();
   const logSnapshot = async (snapshot: Record<string, unknown>) => {
     try {
@@ -403,12 +400,14 @@ const runQuiz = async (ctx: ExtensionContext): Promise<void> => {
     return;
   }
 
-  const completeRequestOptions = buildRequestAuthOptions(active);
-
-  const completeWithActiveModel = async (
-    request: Parameters<typeof completeSimple>[1],
-  ) => {
-    return completeSimple(active.model, request, completeRequestOptions);
+  const completeWithActiveModel = async (request: Context) => {
+    return completeWithResolvedAuth(active.model, request, {
+      apiKey: active.apiKey,
+      headers: active.headers,
+      env: active.env,
+      signal: ctx.signal,
+      thinkingLevel,
+    });
   };
 
   const quizPrompt = buildQuizPrompt(quizInstructions, conversationText);
@@ -648,14 +647,14 @@ export default function quizme(pi: ExtensionAPI) {
       return;
     }
 
-    await runQuiz(ctx);
+    await runQuiz(ctx, pi.getThinkingLevel());
   });
 
   pi.registerCommand("quizme", {
     description:
       "Generate a quiz about the current session and grade your answers",
     handler: async (_args, ctx) => {
-      await runQuiz(ctx);
+      await runQuiz(ctx, pi.getThinkingLevel());
     },
   });
 }

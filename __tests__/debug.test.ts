@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Api, Model } from "@mariozechner/pi-ai";
+import type { Api, Model } from "@earendil-works/pi-ai";
 import { test } from "vitest";
 
 import { createQuizmeDebugLogger } from "../src/debug";
@@ -42,10 +42,15 @@ function parseModelSpec(spec: string): { provider: string; id: string } {
   return { provider, id: rest.join("/") };
 }
 
-const okAuth = (apiKey: string, headers?: Record<string, string>) => ({
+const okAuth = (
+  apiKey: string,
+  headers?: Record<string, string>,
+  env?: Record<string, string>,
+) => ({
   ok: true,
   apiKey,
   ...(headers ? { headers } : {}),
+  ...(env ? { env } : {}),
 });
 
 const okHeadersOnly = (headers: Record<string, string>) => ({
@@ -130,7 +135,11 @@ test("getQuizmeModelInfo returns the quizme model when key exists", async () => 
       },
       async getApiKeyAndHeaders(model: Model<Api>) {
         return model === quizModel
-          ? okAuth("quiz-key", { test: "header" })
+          ? okAuth(
+              "quiz-key",
+              { test: "header" },
+              { CEREBRAS_REGION: "us-east-1" },
+            )
           : { ok: false };
       },
     },
@@ -141,6 +150,7 @@ test("getQuizmeModelInfo returns the quizme model when key exists", async () => 
     model: quizModel,
     apiKey: "quiz-key",
     headers: { test: "header" },
+    env: { CEREBRAS_REGION: "us-east-1" },
   });
 });
 
@@ -156,7 +166,11 @@ test("getQuizmeModelInfo falls back to active model when quiz key missing", asyn
       },
       async getApiKeyAndHeaders(model: Model<Api>) {
         return model === activeModel
-          ? okAuth("active-key", { source: "active" })
+          ? okAuth(
+              "active-key",
+              { source: "active" },
+              { OPENAI_ORG_ID: "org-test" },
+            )
           : { ok: false };
       },
     },
@@ -167,6 +181,7 @@ test("getQuizmeModelInfo falls back to active model when quiz key missing", asyn
     model: activeModel,
     apiKey: "active-key",
     headers: { source: "active" },
+    env: { OPENAI_ORG_ID: "org-test" },
   });
 });
 
